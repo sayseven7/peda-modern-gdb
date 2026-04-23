@@ -14,9 +14,11 @@ import random
 import socket
 import struct
 import traceback
-import six.moves.http_client
-from six.moves import range
+import http.client as http_client
 import sys
+
+def b(text):
+    return text.encode("latin-1") if isinstance(text, str) else bytes(text)
 
 import config
 from utils import msg, error_msg
@@ -32,7 +34,7 @@ else:
 
 def _make_values_bytes(dict_):
     """Make shellcode in dictionaries bytes"""
-    return {k: six.b(v) for k, v in dict_.items()}
+    return {k: b(v) for k, v in dict_.items()}
 
 
 shellcode_x86_linux = _make_values_bytes({
@@ -310,7 +312,7 @@ class Shellcode():
             return None
         try:
             msg("Connecting to shell-storm.org...")
-            s = six.moves.http_client.HTTPConnection("shell-storm.org")
+            s = http_client.HTTPConnection("shell-storm.org")
 
             s.request("GET", "/api/?s="+str(keyword))
             res = s.getresponse()
@@ -348,7 +350,7 @@ class Shellcode():
 
         try:
             msg("Connecting to shell-storm.org...")
-            s = six.moves.http_client.HTTPConnection("shell-storm.org")
+            s = http_client.HTTPConnection("shell-storm.org")
         except:
             error_msg("Cannot connect to shell-storm.org")
             return None

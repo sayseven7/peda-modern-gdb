@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Author: Lucas Morais (SaySeven / @sayseven7)
-# Project: PEDA Python3 Ready for Modern GDB
-
 set -euo pipefail
-PREFIX="${1:-$HOME/tools/peda-python3-ready}"
-GDBINIT="$HOME/.gdbinit"
-if [ -f "$GDBINIT" ]; then
-  grep -v "$PREFIX/peda.py" "$GDBINIT" > "$GDBINIT.tmp" || true
-  mv "$GDBINIT.tmp" "$GDBINIT"
+
+TARGET_DIR="${HOME}/tools/peda-modern-gdb"
+GDBINIT="${HOME}/.gdbinit"
+BACKUP="${HOME}/.gdbinit.peda-modern-gdb.bak"
+
+rm -rf "$TARGET_DIR"
+if [[ -f "$BACKUP" ]]; then
+    cp "$BACKUP" "$GDBINIT"
+    echo "Restored: $GDBINIT"
+else
+    sed -i '/peda-modern-gdb/d;/source .*peda.py/d' "$GDBINIT" 2>/dev/null || true
+    echo "Cleaned: $GDBINIT"
 fi
-rm -rf "$PREFIX"
-echo "Removed: $PREFIX"
-echo "Cleaned: $GDBINIT"
+
+echo "Removed: $TARGET_DIR"

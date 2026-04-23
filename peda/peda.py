@@ -4,10 +4,6 @@
 #
 #       License: see LICENSE file for details
 #
-#!/usr/bin/env python
-# Compatibility patches for Python3 / modern GDB
-# Maintained by Lucas Morais (SaySeven / @sayseven7)
-# Original PEDA project belongs to upstream authors
 
 from __future__ import absolute_import
 from __future__ import division
@@ -30,16 +26,11 @@ if os.path.islink(PEDAFILE):
     PEDAFILE = os.readlink(PEDAFILE)
 sys.path.insert(0, os.path.dirname(PEDAFILE) + "/lib/")
 
-# Use six library to provide Python 2/3 compatibility
-import six
-from six.moves import range
-from six.moves import input
-try:
-    import six.moves.cPickle as pickle
-except ImportError:
-    import pickle
+import pickle
 
-
+# Python 3 compatibility patches for modern GDB
+string_types = (str,)
+integer_types = (int,)
 
 from skeleton import *
 from shellcode import *
@@ -113,12 +104,12 @@ class PEDA(object):
         else:
             logfd = tmpfile()
         logname = logfd.name
-        gdb.execute('set logging off') # prevent nested call
+        gdb.execute('set logging enabled off') # prevent nested call
         gdb.execute('set height 0') # disable paging
         gdb.execute('set logging file %s' % logname)
         gdb.execute('set logging overwrite on')
         gdb.execute('set logging redirect on')
-        gdb.execute('set logging on')
+        gdb.execute('set logging enabled on')
         try:
             gdb.execute(gdb_command)
             gdb.flush()
@@ -219,7 +210,7 @@ class PEDA(object):
                 try:
                     v = eval("%s" % a)
                     # XXX hack to avoid builtin functions/types
-                    if not isinstance(v, six.string_types + six.integer_types):
+                    if not isinstance(v, string_types + integer_types):
                         continue
                     args[idx] = "%s" % (to_hex(v) if to_int(v) != None else v)
                 except:
@@ -1899,7 +1890,7 @@ class PEDA(object):
         if not mem:
             return result
 
-        if isinstance(search, six.string_types) and search.startswith("0x"):
+        if isinstance(search, string_types) and search.startswith("0x"):
             # hex number
             search = search[2:]
             if len(search) %2 != 0:
@@ -3268,7 +3259,7 @@ class PEDACmd(object):
             for a in arg:
                 try:
                     s = eval('%s' % a)
-                    if isinstance(s, six.integer_types + six.string_types):
+                    if isinstance(s, integer_types + string_types):
                         a = s
                 except:
                     pass

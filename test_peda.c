@@ -9,7 +9,7 @@ void hello(char *input) {
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
-        printf("Uso: %s <texto>\n", argv[0]);
+        printf("Usage: %s <text>\n", argv[0]);
         return 1;
     }
     hello(argv[1]);

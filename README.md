@@ -1,39 +1,23 @@
-# PEDA Python3 Ready for Modern GDB
+# PEDA Modern GDB
 
-A patched version of PEDA for modern GDB + Python 3.14 environments.
+Patched PEDA for modern Python 3 and current GDB environments.
 
-## Maintainer
+## What is fixed
 
-Original upstream project: https://github.com/longld/peda
-
-Compatibility patches, packaging and modern Python/GDB adjustments:
-Lucas Morais (SaySeven / @sayseven7)
-
-## Features
-
-* Python 3 compatibility
-* six.py conflict fixed
-* regex warnings cleaned for modern Python
-* ready-to-install scripts
-* tested on Fedora with modern GDB
-
-## Tested Environment
-
-* Fedora Linux
-* GDB modern versions
-* Python 3.14
-* x86_64
+- removed runtime dependency on `six`
+- cleaned Python 3.14 escape warnings
+- updated deprecated GDB logging commands
+- tested workflow for Fedora and Ubuntu-style environments
+- installation script that updates `~/.gdbinit`
 
 ## Install
 
 ```bash
-git clone https://github.com/sayseven7/peda-python3-ready.git
-cd peda-python3-ready
 chmod +x install.sh
 ./install.sh
 ```
 
-## Usage
+Then run:
 
 ```bash
 gdb -q
@@ -41,36 +25,24 @@ gdb -q
 
 Expected prompt:
 
-```bash
+```text
 gdb-peda$
 ```
 
-## Test
+## Uninstall
 
 ```bash
-gcc -g -fno-stack-protector -z execstack -no-pie test_peda.c -o test_peda
-gdb -q ./test_peda
+chmod +x uninstall.sh
+./uninstall.sh
 ```
-
-Inside GDB:
-
-```gdb
-checksec
-break hello
-run AAAA
-context
-vmmap
-```
-
-## Scripts
-
-* install.sh authored and adapted by Lucas Morais (SaySeven)
-* uninstall.sh authored and adapted by Lucas Morais (SaySeven)
 
 ## Notes
 
-This project adapts the original PEDA for current Python/GDB environments while preserving the original debugging workflow.
+This package keeps the original upstream project structure while applying compatibility patches for modern Python/GDB setups.
 
-## License
+## Credits
 
-Original PEDA project license applies to upstream code.
+Original upstream project: https://github.com/longld/peda
+
+Compatibility patches, packaging and maintenance for modern Python/GDB environments:
+Lucas Morais (SaySeven / @sayseven7)

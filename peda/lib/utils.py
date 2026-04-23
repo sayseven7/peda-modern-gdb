@@ -5,9 +5,6 @@
 #
 #       License: see LICENSE file for details
 #
-# Compatibility patches for Python3 / modern GDB
-# Maintained by Lucas Morais (SaySeven / @sayseven7)
-# Original PEDA project belongs to upstream authors
 
 from __future__ import absolute_import
 from __future__ import division
@@ -26,10 +23,16 @@ from subprocess import *
 import config
 import codecs
 
-import six
-from six import StringIO
-from six.moves import range
-from six.moves import input
+from io import StringIO
+
+PY2 = False
+PY3 = True
+string_types = (str,)
+binary_type = bytes
+integer_types = (int,)
+
+def b(text):
+    return text.encode("latin-1") if isinstance(text, str) else bytes(text)
 
 # http://wiki.python.org/moin/PythonDecoratorLibrary#Memoize
 # http://stackoverflow.com/questions/8856164/class-decorator-decorating-method-in-python
@@ -195,7 +198,7 @@ class message(object):
         if not teefd:
             teefd = config.Option.get("_teefd")
 
-        if isinstance(text, six.string_types) and "\x00" not in text:
+        if isinstance(text, string_types) and "\x00" not in text:
             print(colorize(text, color, attrib), file=self.out)
             if teefd:
                 print(colorize(text, color, attrib), file=teefd)
@@ -294,9 +297,9 @@ def is_printable(text, printables=""):
     """
     Check if a string is printable
     """
-    if six.PY3 and isinstance(text, six.string_types):
-        text = six.b(text)
-    return set(text) - set(six.b(string.printable) + six.b(printables)) == set()
+    if PY3 and isinstance(text, string_types):
+        text = b(text)
+    return set(text) - set(b(string.printable) + b(printables)) == set()
 
 def is_math_exp(str):
     """
@@ -370,7 +373,7 @@ def hex2str(hexnum, intsize=4):
     """
     Convert a number in hex format to string
     """
-    if not isinstance(hexnum, six.string_types):
+    if not isinstance(hexnum, string_types):
         nbits = intsize * 8
         hexnum = "0x%x" % ((hexnum + (1 << nbits)) % (1 << nbits))
     s = hexnum[2:]
@@ -805,7 +808,7 @@ def to_binary_string(text):
     Converts a string to a binary string if it is not already one. Returns a str
     in Python 2 and a bytes in Python3.
 
-    Use this instead of six.b when the text may already be a binary type
+    Use this instead of b when the text may already be a binary type
     """
     raise Exception('Should be overriden')
 
@@ -827,21 +830,21 @@ def _to_binary_string_py3(text):
 
     Do not use directly, use to_binary_string instead.
     """
-    if isinstance(text, six.binary_type):
+    if isinstance(text, binary_type):
         return text
-    elif isinstance(text, six.string_types):
-        return six.b(text)
+    elif isinstance(text, string_types):
+        return b(text)
     else:
         raise Exception('only takes string types')
 
 
 # Select functions based on Python version
-if six.PY2:
+if PY2:
     decode_string_escape = _decode_string_escape_py2
     bytes_iterator = _bytes_iterator_py2
     bytes_chr = _bytes_chr_py2
     to_binary_string = _to_binary_string_py2
-elif six.PY3:
+elif PY3:
     decode_string_escape = _decode_string_escape_py3
     bytes_iterator = _bytes_iterator_py3
     bytes_chr = _bytes_chr_py3
@@ -870,7 +873,7 @@ def string_repr(text, show_quotes=True):
 
     Optionally can show or include quotes.
     """
-    if six.PY3 and isinstance(text, six.binary_type):
+    if PY3 and isinstance(text, binary_type):
         # Skip leading 'b' at the beginning of repr
         output = repr(text)[1:]
     else:

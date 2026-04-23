@@ -1,25 +1,31 @@
 #!/usr/bin/env bash
-# Author: Lucas Morais (SaySeven / @sayseven7)
-# Project: PEDA Python3 Ready for Modern GDB
-
 set -euo pipefail
-PREFIX="${1:-$HOME/tools/peda-python3-ready}"
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-mkdir -p "$(dirname "$PREFIX")"
-rm -rf "$PREFIX"
-cp -a "$SRC_DIR" "$PREFIX"
-# ensure no stale caches
-find "$PREFIX" -name '__pycache__' -type d -exec rm -rf {} +
-GDBINIT="$HOME/.gdbinit"
-BACKUP="$HOME/.gdbinit.bak.peda.$(date +%Y%m%d%H%M%S)"
-if [ -f "$GDBINIT" ]; then
-  cp "$GDBINIT" "$BACKUP"
-  grep -v 'peda\.py' "$GDBINIT" > "$GDBINIT.tmp" || true
-  mv "$GDBINIT.tmp" "$GDBINIT"
+
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TARGET_DIR="${HOME}/tools/peda-modern-gdb"
+GDBINIT="${HOME}/.gdbinit"
+BACKUP="${HOME}/.gdbinit.peda-modern-gdb.bak"
+
+mkdir -p "$(dirname "$TARGET_DIR")"
+rm -rf "$TARGET_DIR"
+cp -r "$PROJECT_DIR/peda" "$TARGET_DIR"
+find "$TARGET_DIR" -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null || true
+find "$TARGET_DIR" -name '*.pyc' -delete 2>/dev/null || true
+
+if [[ -f "$GDBINIT" ]]; then
+    cp "$GDBINIT" "$BACKUP"
+    grep -v 'peda-modern-gdb' "$GDBINIT" | grep -v 'source .*peda.py' > "${GDBINIT}.tmp" || true
+    mv "${GDBINIT}.tmp" "$GDBINIT"
+else
+    : > "$GDBINIT"
 fi
-{
-  echo "source $PREFIX/peda.py"
-} >> "$GDBINIT"
-echo "Installed to: $PREFIX"
+
+cat > "$GDBINIT" <<EOF
+set auto-load safe-path /
+source ${TARGET_DIR}/peda.py
+EOF
+
+echo "Installed to: $TARGET_DIR"
 echo "Updated: $GDBINIT"
+echo "Backup: $BACKUP"
 echo "Open with: gdb -q"

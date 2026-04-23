@@ -5,9 +5,6 @@
 #
 #       License: see LICENSE file for details
 #
-# Compatibility patches for Python3 / modern GDB
-# Maintained by Lucas Morais (SaySeven / @sayseven7)
-# Original PEDA project belongs to upstream authors
 
 from __future__ import absolute_import
 from __future__ import division
